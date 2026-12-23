@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Panopt'Icon Home</title>
+  <meta name="application-name" content="Panopt'Icon Home" />
+  <meta name="apple-mobile-web-app-title" content="Panopt'Icon Home" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0b0f17" />
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --panel-2: #182235;
+      --border: #26334d;
+      --text: #e6edf7;
+      --muted: #93a4be;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --crit: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0 0 84px 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 15, 23, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-title { font-size: 1.05rem; font-weight: 700; margin: 0; }
+    .brand-sub { font-size: 0.75rem; color: var(--muted); }
+    .btn {
+      background: var(--accent);
+      color: #06101a;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn.secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+    main { padding: 14px 16px; max-width: 960px; margin: 0 auto; }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .kpi-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
+    .kpi-val { font-size: 1.25rem; font-weight: 700; margin-top: 4px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .b-ok { background: rgba(34,197,94,0.16); color: #86efac; }
+    .b-warn { background: rgba(245,158,11,0.16); color: #fcd34d; }
+    .b-crit { background: rgba(239,68,68,0.18); color: #fca5a5; }
+    .b-info { background: rgba(56,189,248,0.16); color: #7dd3fc; }
+    .row-item {
+      border-bottom: 1px solid var(--border);
+      padding: 9px 0;
+      font-size: 0.86rem;
+    }
+    .row-item:last-child { border-bottom: none; }
+    .meta { color: var(--muted); font-size: 0.76rem; margin-top: 2px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    input, select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+    }
+    .chip {
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: rgba(56,189,248,0.2);
+      color: var(--accent);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px;
+      z-index: 25;
+    }
+    nav.bottom-nav button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    nav.bottom-nav button.active {
+      color: var(--accent);
+      background: rgba(56,189,248,0.12);
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1 class="brand-title">Panopt'Icon Home</h1>
+      <div class="brand-sub" id="statusResumo">Offline/Local • Nenhum CSV importado ainda</div>
+    </div>
+    <div>
+      <input type="file" id="csvInput" accept=".csv,.txt" class="hidden" />
+      <button class="btn" id="btnImportar">Importar CSV</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- TELA 1: DASHBOARD -->
+    <section id="tab-dashboard">
+      <div class="grid-4">
+        <div class="card">
+          <div class="kpi-label">Modo Alarme (Tapo)</div>
+          <div class="kpi-val" id="kpiAlarme">—</div>
+          <div class="meta" id="kpiAlarmeHora">Aguardando CSV</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Alertas Críticos</div>
+          <div class="kpi-val" id="kpiAlertas">0</div>
+          <div class="meta">Possível invasor</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Cargas LIGADAS</div>
+          <div class="kpi-val" id="kpiLigados">0</div>
+          <div class="meta">eWeLink (último estado)</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Registros Válidos</div>
+          <div class="kpi-val" id="kpiTotal">0</div>
+          <div class="meta" id="kpiDescartados">0 literais removidos</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong>Presença no Wi-Fi (DECO_LAB)</strong>
+        <div id="boxDeco" class="meta" style="margin-top:6px;">Importe um CSV para ver C500, POCO-X7 e realme-15T.</div>
+      </div>
+
+      <div class="card">
+        <strong>Estado Atual de Luzes, Ar e Refletor (eWeLink)</strong>
+        <div id="boxEwelink" class="meta" style="margin-top:6px;">Nenhum estado registrado.</div>
+      </div>
+
+      <div class="card">
+        <strong>Últimos Alertas Críticos (Tapo)</strong>
+        <div id="boxAlertas" class="meta" style="margin-top:6px;">Nenhum alerta crítico no arquivo carregado.</div>
+      </div>
+    </section>
+
+    <!-- TELA 2: FEED UNIFICADO -->
+    <section id="tab-feed" class="hidden">
+      <div class="controls">
+        <input type="text" id="buscaTexto" placeholder="Buscar título, mensagem, cômodo..." style="flex:1; min-width:180px;" />
+        <select id="filtroApp">
+          <option value="">Todos os Apps</option>
+          <option value="Tapo">Tapo</option>
+          <option value="eWeLink">eWeLink</option>
+          <option value="Alexa">Alexa</option>
+          <option value="Deco">Deco</option>
+        </select>
+        <select id="filtroComodo">
+          <option value="">Todos os Cômodos/Disp.</option>
+        </select>
+      </div>
+      <div class="controls">
+        <button class="chip active" data-chip="todos">Todos</button>
+        <button class="chip" data-chip="critico">Alertas Críticos</button>
+        <button class="chip" data-chip="sem_c500_lab">Ocultar C500 LAB</button>
+        <button class="chip" data-chip="com_estado">Mudanças de Estado</button>
+      </div>
+      <div class="card" id="listaFeed">
+        <div class="meta">Importe um CSV para exibir a linha do tempo.</div>
+      </div>
+    </section>
+
+    <!-- TELA 3: DIAGNÓSTICO INTELIGENTE -->
+    <section id="tab-diagnostico" class="hidden">
+      <div class="card">
+        <strong>Correlação Local (Sem Nuvem)</strong>
+        <div class="controls" style="margin-top:10px;">
+          <label class="meta">Janela chegada × alerta:</label>
+          <select id="janelaMin">
+            <option value="5">±5 min</option>
+            <option value="10" selected>±10 min</option>
+            <option value="15">±15 min</option>
+          </select>
+        </div>
+        <div id="boxDiagnostico" class="meta">Importe um CSV para calcular falsos positivos na chegada e quedas da C500.</div>
+      </div>
+
+      <div class="card">
+        <strong>Análise Opcional com Gemini API (Chave Apenas Local)</strong>
+        <div class="meta" style="margin-top:4px;">A chave fica salva somente neste dispositivo (localStorage) e só envia os achados correlacionados ao tocar no botão.</div>
+        <div class="controls" style="margin-top:10px;">
+          <input type="password" id="geminiKeyInput" placeholder="Cole sua Gemini API Key (opcional)" style="flex:1; min-width:200px;" />
+          <button class="btn secondary" id="btnSalvarKey">Salvar</button>
+          <button class="btn secondary" id="btnLimparKey">Limpar</button>
+        </div>
+        <div style="margin-top:8px;">
+          <button class="btn" id="btnAnalisarGemini">Analisar Achados com Gemini</button>
+        </div>
+        <div id="boxGeminiOut" class="meta" style="margin-top:10px; white-space:pre-wrap;"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="active" data-tab="dashboard">Dashboard</button>
+    <button data-tab="feed">Feed Unificado</button>
+    <button data-tab="diagnostico">Diagnóstico</button>
+  </nav>
+
+  <script>
+    const MOJIBAKE_MAP = [
+      ["Port茫o", "Portão"],
+      ["脕REA", "ÁREA"],
+      ["Ã§", "ç"],
+      ["Ã£", "ã"],
+      ["Ã¡", "á"],
+      ["Ã©", "é"],
+      ["Ãª", "ê"],
+      ["Ã­", "í"],
+      ["Ã³", "ó"],
+      ["Ã´", "ô"],
+      ["Ãº", "ú"],
+      ["Ã", "Á"],
+      ["Ã‰", "É"],
+      ["Ã“", "Ó"],
+      ["Ãš", "Ú"]
+    ];
+
+    function repararAcentos(str = "") {
+      let out = String(str);
+      for (const [bad, good] of MOJIBAKE_MAP) {
+        if (out.includes(bad)) out = out.split(bad).join(good);
+      }
+      if (/[ÃÂ脕]/.test(out)) {
+        try {
+          const bytes = Uint8Array.from([...out].map((c) => c.charCodeAt(0) & 0xff));
+          const dec = new TextDecoder("utf-8", { fatal: false }).decode(bytes);
+          if (dec && !dec.includes("�")) out = dec;
+        } catch (_) {}
+      }
+      return out
+        .replace(/\{not_app_name\}/gi, "Não informado")
+        .replace(/\{not_title\}/gi, "")
+        .replace(/\{notification\}/gi, "")
+        .trim();
+    }
+
+    function formatarGMT3(tsMs) {
+      const d = new Date(tsMs - 3 * 3600 * 1000);
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ` +
+             `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
+    }
+
+    function classificarLinha(rawLine) {
+      if (!rawLine || !rawLine.trim()) return { valid: false, literal: false };
+      if (rawLine.includes("{not_timestamp}")) return { valid: false, literal: true };
+
+      const delim = rawLine.includes(";") && !rawLine.includes(",") ? ";" : ",";
+      const cols = [];
+      let cur = "";
+      let inQuotes = false;
+      for (let i = 0; i < rawLine.length; i++) {
+        const ch = rawLine[i];
+        if (ch === '"') inQuotes = !inQuotes;
+        else if (ch === delim && !inQuotes) { cols.push(cur); cur = ""; }
+        else cur += ch;
+      }
+      cols.push(cur);
+      if (cols.length < 4) return { valid: false, literal: false };
+
+      const tsRaw = cols[0].trim();
+      if (!/^\d{10,15}$/.test(tsRaw)) return { valid: false, literal: /\{not_/i.test(rawLine) };
+
+      const ts_ms = Number(tsRaw);
+      const app_origem = repararAcentos(cols[1]);
+      const titulo = repararAcentos(cols[2]);
+      const mensagem = repararAcentos(cols.slice(3).join(delim));
+      const comb = `${titulo} ${mensagem}`.toLowerCase();
+
+      let dispositivo_comodo = "Outro / Geral";
+      let categoria = "Evento";
+      let estado = null;
+      let severidade = "info";
+
+      if (app_origem === "Tapo") {
+        if (comb.includes("c500 lab")) dispositivo_comodo = "C500 LAB";
+        else if (comb.includes("garagem")) dispositivo_comodo = "GARAGEM (C500)";
+        else if (comb.includes("portão") || comb.includes("portao") || comb.includes("c310")) dispositivo_comodo = "Portão (C310)";
+        else if (comb.includes("casa vazia")) dispositivo_comodo = "Casa vazia (C500)";
+        else if (comb.includes("desarmar") || comb.includes("armar")) dispositivo_comodo = "Modo Segurança";
+
+        if (comb.includes("possível invasor") || comb.includes("possivel invasor")) {
+          categoria = "Alerta Crítico / Invasão";
+          severidade = "critico";
+          estado = "ALERTA";
+        } else if (comb.includes("desarmar")) {
+          categoria = "Modo Segurança";
+          estado = "DESARMADO";
+        } else if (comb.includes("armar")) {
+          categoria = "Modo Segurança";
+          estado = "ARMADO";
+        } else if (comb.includes("pessoa") || comb.includes("person")) {
+          categoria = "Detecção de Pessoa";
+          severidade = "alerta";
+        } else if (comb.includes("movimento") || comb.includes("motion")) {
+          categoria = "Detecção de Movimento";
+        }
+      } else if (app_origem === "eWeLink") {
+        const up = titulo.toUpperCase();
+        if (/LIGADO/.test(up)) estado = "LIGADO";
+        else if (/DESLIGADO/.test(up)) estado = "DESLIGADO";
+
+        if (up.includes("REFLETOR")) dispositivo_comodo = "REFLETOR";
+        else if (up.includes("AR CONDICIONADO")) dispositivo_comodo = "QUARTO — Ar-Condicionado";
+        else if (up.includes("LUZ DO QUARTO")) dispositivo_comodo = "QUARTO — Luz";
+        else if (up.includes("CORREDOR PRINCIPAL")) dispositivo_comodo = "CORREDOR PRINCIPAL";
+        else if (up.includes("ENTRADA SALA")) dispositivo_comodo = "ENTRADA SALA";
+        else if (up.includes("LAVANDERIA") || up.includes("FUNDOS")) dispositivo_comodo = "Área Fundos/Lavanderia";
+        categoria = "Carga / Estado";
+      } else if (app_origem === "Alexa") {
+        if (comb.includes("echo sala")) dispositivo_comodo = "Echo Sala";
+        else if (comb.includes("caquizeiros")) { dispositivo_comodo = "CAQUIZEIROS"; severidade = "alerta"; }
+      } else if (app_origem === "Deco") {
+        if (comb.includes("c500")) dispositivo_comodo = "C500 (DECO_LAB)";
+        else if (comb.includes("poco-x7")) dispositivo_comodo = "POCO-X7 (DECO_LAB)";
+        else if (comb.includes("realme-15t")) dispositivo_comodo = "realme-15T (DECO_LAB)";
+        else dispositivo_comodo = "DECO_LAB";
+
+        if (comb.includes("desconectado")) { estado = "DESCONECTADO"; severidade = "alerta"; }
+        else if (comb.includes("conectou")) { estado = "CONECTADO"; }
+      }
+
+      return {
+        valid: true,
+        item: {
+          ts_ms,
+          dt_gmt3: formatarGMT3(ts_ms),
+          app_origem,
+          titulo,
+          mensagem,
+          dispositivo_comodo,
+          categoria,
+          estado,
+          severidade
+        }
+      };
+    }
+
+    let eventos = [];
+    let literaisRemovidos = 0;
+    let chipAtivo = "todos";
+    let ultimosAchados = null;
+
+    document.getElementById("btnImportar").addEventListener("click", () => {
+      document.getElementById("csvInput").click();
+    });
+
+    document.getElementById("csvInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const lines = String(ev.target.result || "").split(/?
+/);
+        const parsed = [];
+        let rem = 0;
+        for (const ln of lines) {
+          const res = classificarLinha(ln);
+          if (res.valid) parsed.push(res.item);
+          else if (res.literal) rem++;
+        }
+        parsed.sort((a, b) => b.ts_ms - a.ts_ms);
+        eventos = parsed;
+        literaisRemovidos = rem;
+        document.getElementById("statusResumo").textContent =
+          `${file.name} • ${eventos.length} registros (GMT-3)`;
+        popularFiltroComodos();
+        renderTudo();
+      };
+      reader.readAsText(file, "UTF-8");
+    });
+
+    function popularFiltroComodos() {
+      const sel = document.getElementById("filtroComodo");
+      const set = [...new Set(eventos.map((x) => x.dispositivo_comodo))].sort();
+      sel.innerHTML = `<option value="">Todos os Cômodos/Disp.</option>` +
+        set.map((c) => `<option value="${c}">${c}</option>`).join("");
+    }
+
+    function renderTudo() {
+      renderDashboard();
+      renderFeed();
+      renderDiagnostico();
+    }
+
+    function renderDashboard() {
+      const asc = [...eventos].sort((a, b) => a.ts_ms - b.ts_ms);
+      const ultimoModo = [...asc].reverse().find((x) => x.estado === "ARMADO" || x.estado === "DESARMADO");
+      document.getElementById("kpiAlarme").textContent = ultimoModo ? ultimoModo.estado : "—";
+      document.getElementById("kpiAlarmeHora").textContent = ultimoModo ? ultimoModo.dt_gmt3 : "Sem evento de modo";
+
+      const alertas = eventos.filter((x) => x.severidade === "critico");
+      document.getElementById("kpiAlertas").textContent = String(alertas.length);
+      document.getElementById("kpiTotal").textContent = String(eventos.length);
+      document.getElementById("kpiDescartados").textContent = `${literaisRemovidos} literais removidos`;
+
+      const ultimoEstadoPorDisp = new Map();
+      for (const ev of asc) {
+        if (ev.estado) ultimoEstadoPorDisp.set(ev.dispositivo_comodo, ev);
+      }
+
+      const ewelinkList = [...ultimoEstadoPorDisp.values()].filter((x) => x.app_origem === "eWeLink");
+      const ligados = ewelinkList.filter((x) => x.estado === "LIGADO");
+      document.getElementById("kpiLigados").textContent = String(ligados.length);
+
+      document.getElementById("boxEwelink").innerHTML = ewelinkList.length
+        ? ewelinkList.map((x) =>
+            `<div class="row-item"><strong>${x.dispositivo_comodo}</strong> — <span class="badge ${x.estado === "LIGADO" ? "b-ok" : "b-info"}">${x.estado}</span><div class="meta">${x.dt_gmt3}</div></div>`
+          ).join("")
+        : `<div class="meta">Sem estados eWeLink no CSV.</div>`;
+
+      const decoDisp = ["C500 (DECO_LAB)", "POCO-X7 (DECO_LAB)", "realme-15T (DECO_LAB)"];
+      document.getElementById("boxDeco").innerHTML = decoDisp.map((nome) => {
+        const st = ultimoEstadoPorDisp.get(nome);
+        if (!st) return `<div class="row-item"><strong>${nome}</strong> — <span class="meta">Sem registro</span></div>`;
+        const cls = st.estado === "CONECTADO" ? "b-ok" : "b-warn";
+        return `<div class="row-item"><strong>${nome}</strong> — <span class="badge ${cls}">${st.estado}</span><div class="meta">${st.dt_gmt3}</div></div>`;
+      }).join("");
+
+      document.getElementById("boxAlertas").innerHTML = alertas.length
+        ? alertas.slice(0, 8).map((a) =>
+            `<div class="row-item"><span class="badge b-crit">CRÍTICO</span> <strong>${a.dispositivo_comodo}</strong><div class="meta">${a.dt_gmt3} • ${a.mensagem}</div></div>`
+          ).join("")
+        : `<div class="meta">Nenhum alerta crítico registrado.</div>`;
+    }
+
+    function renderFeed() {
+      const q = document.getElementById("buscaTexto").value.toLowerCase().trim();
+      const app = document.getElementById("filtroApp").value;
+      const com = document.getElementById("filtroComodo").value;
+
+      const filtrados = eventos.filter((ev) => {
+        if (app && ev.app_origem !== app) return false;
+        if (com && ev.dispositivo_comodo !== com) return false;
+        if (chipAtivo === "critico" && ev.severidade !== "critico") return false;
+        if (chipAtivo === "sem_c500_lab" && ev.dispositivo_comodo === "C500 LAB") return false;
+        if (chipAtivo === "com_estado" && !ev.estado) return false;
+        if (q) {
+          const hay = `${ev.app_origem} ${ev.dispositivo_comodo} ${ev.titulo} ${ev.mensagem}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("listaFeed").innerHTML = filtrados.length
+        ? filtrados.slice(0, 200).map((ev) => {
+            const bClass = ev.severidade === "critico" ? "b-crit" : (ev.severidade === "alerta" ? "b-warn" : "b-info");
+            return `<div class="row-item">
+              <span class="badge ${bClass}">${ev.app_origem}</span>
+              <strong>${ev.dispositivo_comodo}</strong>
+              ${ev.estado ? `<span class="badge b-ok">${ev.estado}</span>` : ""}
+              <div>${ev.titulo || ev.mensagem}</div>
+              <div class="meta">${ev.dt_gmt3} • ${ev.mensagem}</div>
+            </div>`;
+          }).join("")
+        : `<div class="meta">Nenhum evento corresponde aos filtros.</div>`;
+    }
+
+    function renderDiagnostico() {
+      const janMs = Number(document.getElementById("janelaMin").value || 10) * 60 * 1000;
+      const asc = [...eventos].sort((a, b) => a.ts_ms - b.ts_ms);
+      const alertas = asc.filter((x) => x.severidade === "critico");
+      const chegadas = asc.filter((x) =>
+        x.estado === "DESARMADO" ||
+        (x.app_origem === "Deco" && x.estado === "CONECTADO" && /POCO-X7|realme-15T/i.test(x.mensagem))
+      );
+
+      const provavelFalsoPositivo = [];
+      const alertaSemChegada = [];
+
+      for (const al of alertas) {
+        const match = chegadas.find((ch) => Math.abs(ch.ts_ms - al.ts_ms) <= janMs);
+        if (match) {
+          provavelFalsoPositivo.push({ alerta: al, chegada: match });
+        } else {
+          alertaSemChegada.push(al);
+        }
+      }
+
+      const c500Deco = asc.filter((x) => x.app_origem === "Deco" && x.dispositivo_comodo === "C500 (DECO_LAB)");
+      const quedas = [];
+      for (let i = 0; i < c500Deco.length; i++) {
+        if (c500Deco[i].estado === "DESCONECTADO") {
+          const prox = c500Deco.slice(i + 1).find((y) => y.estado === "CONECTADO");
+          const durSeg = prox ? Math.round((prox.ts_ms - c500Deco[i].ts_ms) / 1000) : null;
+          quedas.push({ off: c500Deco[i], on: prox, durSeg });
+        }
+      }
+
+      ultimosAchados = {
+        janela_min: janMs / 60000,
+        provavel_falso_positivo_count: provavelFalsoPositivo.length,
+        alerta_sem_chegada_count: alertaSemChegada.length,
+        quedas_c500_count: quedas.length,
+        exemplos_quedas: quedas.slice(-5).map((q) => ({
+          desconectou: q.off.dt_gmt3,
+          conectou: q.on ? q.on.dt_gmt3 : "Sem reconexão no log",
+          duracao_seg: q.durSeg
+        }))
+      };
+
+      document.getElementById("boxDiagnostico").innerHTML = `
+        <div class="row-item"><strong>Possíveis falsos positivos na chegada (±${janMs/60000} min):</strong> ${provavelFalsoPositivo.length}</div>
+        <div class="row-item"><strong>Alertas críticos fora da janela de chegada:</strong> ${alertaSemChegada.length}</div>
+        <div class="row-item">
+          <strong>Quedas da C500 na DECO_LAB:</strong> ${quedas.length}
+          ${quedas.map((q) =>
+            `<div class="meta">• Off: ${q.off.dt_gmt3} → On: ${q.on ? q.on.dt_gmt3 : "Pendente"} (${q.durSeg !== null ? q.durSeg + "s" : "—"})</div>`
+          ).join("")}
+        </div>
+      `;
+    }
+
+    // Navegação por abas
+    document.querySelectorAll("nav.bottom-nav button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("nav.bottom-nav button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        ["dashboard", "feed", "diagnostico"].forEach((t) => {
+          document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+        });
+      });
+    });
+
+    // Filtros
+    ["buscaTexto", "filtroApp", "filtroComodo"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", renderFeed);
+      document.getElementById(id).addEventListener("change", renderFeed);
+    });
+    document.querySelectorAll(".chip").forEach((ch) => {
+      ch.addEventListener("click", () => {
+        document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+        ch.classList.add("active");
+        chipAtivo = ch.dataset.chip;
+        renderFeed();
+      });
+    });
+    document.getElementById("janelaMin").addEventListener("change", renderDiagnostico);
+
+    // Chave Gemini local
+    const KEY_STORAGE = "panopticon_gemini_api_key";
+    const keyInput = document.getElementById("geminiKeyInput");
+    keyInput.value = localStorage.getItem(KEY_STORAGE) || "";
+
+    document.getElementById("btnSalvarKey").addEventListener("click", () => {
+      localStorage.setItem(KEY_STORAGE, keyInput.value.trim());
+      document.getElementById("boxGeminiOut").textContent = "Chave salva apenas neste dispositivo.";
+    });
+    document.getElementById("btnLimparKey").addEventListener("click", () => {
+      localStorage.removeItem(KEY_STORAGE);
+      keyInput.value = "";
+      document.getElementById("boxGeminiOut").textContent = "Chave local removida.";
+    });
+
+    document.getElementById("btnAnalisarGemini").addEventListener("click", async () => {
+      const apiKey = (localStorage.getItem(KEY_STORAGE) || keyInput.value || "").trim();
+      const outBox = document.getElementById("boxGeminiOut");
+      if (!apiKey) {
+        outBox.textContent = "Informe e salve uma chave da Gemini API para enviar os achados resumidos.";
+        return;
+      }
+      if (!ultimosAchados) {
+        outBox.textContent = "Importe um CSV primeiro para gerar os achados locais.";
+        return;
+      }
+      outBox.textContent = "Enviando achados resumidos para Gemini...";
+      try {
+        const prompt = `Analise de forma técnica e objetiva estes achados de automação/segurança residencial (GMT-3): ${JSON.stringify(ultimosAchados)}. Aponte prioridades e próximos testes seguros.`;
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        const data = await resp.json();
+        const texto = data?.candidates?.[0]?.content?.parts?.[0]?.text || JSON.stringify(data, null, 2);
+        outBox.textContent = texto;
+      } catch (err) {
+        outBox.textContent = `Falha na requisição (modo offline ou chave inválida): ${err.message}`;
+      }
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
